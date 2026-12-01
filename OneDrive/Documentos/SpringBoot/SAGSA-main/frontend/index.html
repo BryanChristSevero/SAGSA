@@ -1,0 +1,3747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAGSA — Sistema de Apoio à Geração de Situações de Aprendizagem | SENAI</title>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS & IDENTIDADE VISUAL SENAI (CFP Plínio Gilberto Kröeff)
+       ========================================================================== */
+    :root {
+      --senai-blue: #0047B6;
+      --senai-blue-hover: #003891;
+      --senai-navy: #002B5C;
+      --senai-orange: #F37021;
+      --senai-orange-hover: #D95E16;
+      --senai-light-blue: #EBF2FC;
+
+      --bg-gray: #F4F6FA;
+      --white: #FFFFFF;
+      --border-color: #E2E8F0;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+
+      --success: #15803D;
+      --success-light: #DCFCE7;
+      --warning: #B45309;
+      --warning-light: #FEF3C7;
+      --danger: #DC2626;
+      --danger-light: #FEE2E2;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
+      --transition: 0.2s ease;
+      --sidebar-width: 268px;
+      --topbar-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-gray);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       BOTÕES & BADGES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--senai-blue);
+      color: var(--white);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--senai-blue-hover);
+    }
+
+    .btn-orange {
+      background-color: var(--senai-orange);
+      color: var(--white);
+    }
+    .btn-orange:hover:not(:disabled) {
+      background-color: var(--senai-orange-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--white);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--bg-gray);
+      border-color: #CBD5E1;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: var(--white);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: #B91C1C;
+    }
+
+    .btn-ghost-danger {
+      background-color: transparent;
+      color: var(--danger);
+      border-color: transparent;
+    }
+    .btn-ghost-danger:hover:not(:disabled) {
+      background-color: var(--danger-light);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-blue { background-color: var(--senai-light-blue); color: var(--senai-blue); }
+    .badge-navy { background-color: #E2E8F0; color: var(--senai-navy); }
+    .badge-orange { background-color: #FFF0E6; color: #C2410C; }
+    .badge-success { background-color: var(--success-light); color: var(--success); }
+    .badge-warning { background-color: var(--warning-light); color: var(--warning); }
+    .badge-danger { background-color: var(--danger-light); color: var(--danger); }
+
+    /* ==========================================================================
+       TELA DE AUTENTICAÇÃO
+       ========================================================================== */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background-color: var(--white);
+    }
+
+    .auth-brand-panel {
+      background: linear-gradient(155deg, var(--senai-navy) 0%, var(--senai-blue) 100%);
+      color: var(--white);
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-brand-panel::after {
+      content: '';
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(243, 112, 33, 0.16);
+      bottom: -120px;
+      right: -100px;
+      pointer-events: none;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      width: fit-content;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--senai-orange);
+    }
+
+    .auth-brand-hero h1 {
+      font-size: 2.35rem;
+      line-height: 1.15;
+      margin: 22px 0 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-brand-hero p {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1rem;
+      max-width: 470px;
+    }
+
+    .auth-feature-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .auth-feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .auth-feature-list li span {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: rgba(243, 112, 33, 0.25);
+      color: #FFD1B5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .auth-footer-meta {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.72);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 16px;
+    }
+
+    .auth-form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 28px;
+      background-color: var(--bg-gray);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      padding: 32px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: var(--bg-gray);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    .auth-tab.active {
+      background-color: var(--white);
+      color: var(--senai-navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-demo-hint {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--senai-light-blue);
+      border: 1px solid #C8DCF9;
+      font-size: 0.8rem;
+      color: var(--senai-navy);
+    }
+
+    .auth-demo-hint code {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .auth-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      font-size: 0.8rem;
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL (SIDEBAR + TOPBAR + CONTEÚDO)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--senai-navy);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .sidebar-logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--senai-orange), #FF8E42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo-text strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+    }
+
+    .sidebar-logo-text small {
+      display: block;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.45);
+      font-weight: 700;
+      padding: 12px 10px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: left;
+      transition: all var(--transition);
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.09);
+      color: var(--white);
+    }
+
+    .nav-item.active {
+      background-color: var(--senai-blue);
+      color: var(--white);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--senai-orange);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: rgba(0, 0, 0, 0.14);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--senai-blue);
+      border: 2px solid var(--senai-orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-meta strong {
+      display: block;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-meta small {
+      display: block;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: var(--topbar-height);
+      background-color: var(--white);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--white);
+      font-size: 1.15rem;
+      color: var(--senai-navy);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-title h2 {
+      font-size: 1.12rem;
+      color: var(--senai-navy);
+      line-height: 1.2;
+    }
+
+    .topbar-title p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-gray);
+      font-size: 0.84rem;
+      color: var(--text-main);
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .search-box input:focus {
+      background-color: var(--white);
+      border-color: var(--senai-blue);
+      box-shadow: 0 0 0 3px rgba(0, 71, 182, 0.12);
+    }
+
+    .search-box span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background-color: var(--white);
+      color: var(--senai-navy);
+      transition: all var(--transition);
+    }
+
+    .mode-pill:hover {
+      border-color: var(--senai-blue);
+      background-color: var(--senai-light-blue);
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--senai-orange);
+    }
+
+    .mode-pill.api-mode .mode-dot {
+      background-color: var(--success);
+    }
+
+    .main-content {
+      padding: 26px;
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       CARDS, KPIS, TABELAS & ELEMENTOS DE INTERFACE
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background-color: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--senai-blue);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.orange { border-top-color: var(--senai-orange); }
+    .kpi-card.navy { border-top-color: var(--senai-navy); }
+    .kpi-card.green { border-top-color: var(--success); }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--senai-navy);
+      line-height: 1.1;
+    }
+
+    .kpi-foot {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background-color: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h3 {
+      font-size: 1rem;
+      color: var(--senai-navy);
+    }
+
+    .card-header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    thead th {
+      background-color: #F8FAFC;
+      color: var(--senai-navy);
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #F8FAFC;
+    }
+
+    .actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .sapz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .sapz-card {
+      background-color: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform var(--transition), box-shadow var(--transition);
+      border-left: 4px solid var(--senai-blue);
+    }
+
+    .sapz-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .sapz-card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--senai-navy);
+      line-height: 1.3;
+    }
+
+    .sapz-card-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sapz-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sapz-card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h4 {
+      color: var(--senai-navy);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .empty-state p {
+      font-size: 0.86rem;
+      max-width: 420px;
+      margin: 0 auto 16px;
+    }
+
+    /* ==========================================================================
+       FORMULÁRIOS & MODAIS
+       ========================================================================== */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--senai-navy);
+      margin-bottom: 5px;
+    }
+
+    .form-label .req {
+      color: var(--danger);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #CBD5E1;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background-color: var(--white);
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .form-control:focus {
+      border-color: var(--senai-blue);
+      box-shadow: 0 0 0 3px rgba(0, 71, 182, 0.12);
+    }
+
+    textarea.form-control {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .form-error-box {
+      background-color: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog.modal-lg {
+      max-width: 860px;
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: #F8FAFC;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      color: var(--senai-navy);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background-color: #E2E8F0;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: #F8FAFC;
+    }
+
+    /* ==========================================================================
+       WIZARD DE CRIAÇÃO DE SAPZ (CURSO -> UNIDADE CURRICULAR -> SAPZ)
+       ========================================================================== */
+    .wizard-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .wizard-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-gray);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+    }
+
+    .wizard-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #CBD5E1;
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .wizard-step.active {
+      background-color: var(--senai-light-blue);
+      border-color: var(--senai-blue);
+      color: var(--senai-navy);
+    }
+
+    .wizard-step.active .wizard-step-num {
+      background-color: var(--senai-blue);
+    }
+
+    .wizard-step.done {
+      background-color: var(--success-light);
+      border-color: #BBF7D0;
+      color: var(--success);
+    }
+
+    .wizard-step.done .wizard-step-num {
+      background-color: var(--success);
+    }
+
+    .wizard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .wizard-option-card {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      background-color: var(--white);
+      transition: all var(--transition);
+    }
+
+    .wizard-option-card:hover {
+      border-color: var(--senai-blue);
+      background-color: #F8FAFC;
+    }
+
+    .wizard-option-card.selected {
+      border-color: var(--senai-blue);
+      background-color: var(--senai-light-blue);
+      box-shadow: 0 0 0 2px rgba(0, 71, 182, 0.14);
+    }
+
+    .wizard-option-card strong {
+      display: block;
+      color: var(--senai-navy);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .wizard-option-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .wizard-option-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .wizard-summary-bar {
+      background-color: var(--bg-gray);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--senai-orange);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wizard-summary-bar small {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .wizard-summary-bar strong {
+      font-size: 0.86rem;
+      color: var(--senai-navy);
+    }
+
+    .wizard-nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       FICHA PEDAGÓGICA DA SAPZ (VISUALIZAÇÃO E IMPRESSÃO)
+       ========================================================================== */
+    .sapz-sheet {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--white);
+    }
+
+    .sapz-sheet-header {
+      background-color: var(--senai-navy);
+      color: var(--white);
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--senai-orange);
+    }
+
+    .sapz-sheet-header small {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 4px;
+    }
+
+    .sapz-sheet-header h2 {
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+
+    .sapz-sheet-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid var(--border-color);
+      background-color: #F8FAFC;
+    }
+
+    .sapz-sheet-meta-item {
+      padding: 12px 18px;
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sapz-sheet-meta-item:nth-child(2n) {
+      border-right: none;
+    }
+
+    .sapz-sheet-meta-item small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .sapz-sheet-meta-item strong {
+      font-size: 0.88rem;
+      color: var(--senai-navy);
+    }
+
+    .sapz-sheet-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sapz-sheet-section:last-child {
+      border-bottom: none;
+    }
+
+    .sapz-sheet-section h4 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--senai-blue);
+      margin-bottom: 8px;
+    }
+
+    .sapz-sheet-section p {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       TOASTS
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background-color: var(--white);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--senai-blue);
+      box-shadow: var(--shadow-lg);
+      padding: 12px 16px;
+      animation: toastIn 0.22s ease;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--senai-orange); }
+
+    .toast strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--senai-navy);
+    }
+
+    .toast p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       ARQUITETURA & PROJETO
+       ========================================================================== */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .arch-box {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background-color: #F8FAFC;
+    }
+
+    .arch-box h4 {
+      color: var(--senai-navy);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .arch-box ul {
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 5px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDADE
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .auth-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .auth-brand-panel {
+        padding: 36px 26px;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .search-box {
+        width: 180px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 0 14px;
+      }
+      .main-content {
+        padding: 16px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .wizard-steps {
+        grid-template-columns: 1fr;
+      }
+      .sapz-sheet-meta {
+        grid-template-columns: 1fr;
+      }
+      .sapz-sheet-meta-item {
+        border-right: none;
+      }
+      .search-box {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       ESTILOS DE IMPRESSÃO (FICHA DE SAPZ EM PDF)
+       ========================================================================== */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      body > *:not(#print-area) {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        padding: 0;
+        background: #FFFFFF;
+      }
+      .sapz-sheet {
+        border: 1px solid #94A3B8;
+        box-shadow: none;
+      }
+      .sapz-sheet-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========================================================================
+     TELA DE AUTENTICAÇÃO (LOGIN & CADASTRO)
+     ======================================================================== -->
+<section id="auth-screen" class="auth-wrapper">
+  <aside class="auth-brand-panel">
+    <div>
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        SENAI • METODOLOGIA MSEP
+      </div>
+      <div class="auth-brand-hero">
+        <h1>SAGSA</h1>
+        <p>
+          Sistema de Apoio à Geração de Situações de Aprendizagem desenvolvido para
+          apoiar o planejamento docente no <strong>CFP SENAI Plínio Gilberto Kröeff</strong>.
+        </p>
+      </div>
+      <ul class="auth-feature-list">
+        <li><span>1</span> Fluxo guiado: Curso → Unidade Curricular → SAPZ</li>
+        <li><span>2</span> Gestão integrada de PPCs, Módulos, Capacidades e Critérios</li>
+        <li><span>3</span> Emissão de Ficha Pedagógica pronta para impressão em PDF</li>
+        <li><span>4</span> Modo Demonstração offline ou integração com API Spring Boot (JWT)</li>
+      </ul>
+    </div>
+    <div class="auth-footer-meta">
+      CFP SENAI Plínio Gilberto Kröeff • São Leopoldo/RS
+    </div>
+  </aside>
+
+  <main class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-mode-bar">
+        <div>
+          <strong>Ambiente:</strong>
+          <span id="auth-mode-label" class="badge badge-orange">Modo Demonstração</span>
+        </div>
+        <button type="button" id="auth-toggle-mode-btn" class="btn btn-outline btn-sm">
+          Alternar para API
+        </button>
+      </div>
+
+      <div id="auth-api-url-box" class="form-group hidden">
+        <label class="form-label" for="auth-api-url">URL da API Spring Boot</label>
+        <input type="url" id="auth-api-url" class="form-control" value="http://localhost:8080" placeholder="http://localhost:8080" />
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active">Entrar</button>
+        <button type="button" id="tab-register" class="auth-tab">Criar Conta</button>
+      </div>
+
+      <div id="auth-error" class="form-error-box hidden"></div>
+
+      <!-- FORMULÁRIO DE LOGIN -->
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">E-mail institucional <span class="req">*</span></label>
+          <input type="email" id="login-email" class="form-control" placeholder="docente@senai.br" value="docente@senai.br" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Senha <span class="req">*</span></label>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••" value="123456" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+          Acessar o SAGSA
+        </button>
+      </form>
+
+      <!-- FORMULÁRIO DE CADASTRO -->
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="reg-nome">Nome completo <span class="req">*</span></label>
+          <input type="text" id="reg-nome" class="form-control" placeholder="Ex: Prof. Carlos Silva" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">E-mail <span class="req">*</span></label>
+          <input type="email" id="reg-email" class="form-control" placeholder="carlos.silva@senai.br" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Senha <span class="req">*</span></label>
+            <input type="password" id="reg-password" class="form-control" minlength="4" placeholder="Mín. 4 caracteres" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-role">Perfil <span class="req">*</span></label>
+            <select id="reg-role" class="form-control" required>
+              <option value="ROLE_DOCENTE">Docente</option>
+              <option value="ROLE_ADMIN">Administrador</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-orange" style="width:100%; margin-top:6px;">
+          Cadastrar e Entrar
+        </button>
+      </form>
+
+      <div class="auth-demo-hint">
+        <strong>Acesso rápido (Modo Demonstração):</strong><br />
+        Docente: <code>docente@senai.br</code> / <code>123456</code><br />
+        Admin: <code>admin@senai.br</code> / <code>123456</code>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ========================================================================
+     APLICAÇÃO PRINCIPAL (AUTENTICADA)
+     ======================================================================== -->
+<div id="app-shell" class="app-shell hidden">
+  <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-mark">SG</div>
+        <div class="sidebar-logo-text">
+          <strong>SAGSA</strong>
+          <small>SENAI São Leopoldo</small>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <div class="nav-section-label">Visão Geral</div>
+      <button type="button" class="nav-item active" data-route="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+
+      <div class="nav-section-label">Planejamento Pedagógico</div>
+      <button type="button" class="nav-item" data-route="sapzs">
+        <span class="nav-icon">🧩</span> Situações (SAPZ)
+      </button>
+      <button type="button" class="nav-item" data-route="atividades">
+        <span class="nav-icon">📝</span> Atividades
+      </button>
+
+      <div class="nav-section-label">Estrutura Curricular</div>
+      <button type="button" class="nav-item" data-route="cursos">
+        <span class="nav-icon">🎓</span> Cursos
+      </button>
+      <button type="button" class="nav-item" data-route="ppcs">
+        <span class="nav-icon">📘</span> PPCs
+      </button>
+      <button type="button" class="nav-item" data-route="modulos">
+        <span class="nav-icon">📦</span> Unidades Curriculares
+      </button>
+      <button type="button" class="nav-item" data-route="capacidades">
+        <span class="nav-icon">⚡</span> Capacidades
+      </button>
+      <button type="button" class="nav-item" data-route="criterios">
+        <span class="nav-icon">✅</span> Critérios de Avaliação
+      </button>
+
+      <div class="nav-section-label">Administração</div>
+      <button type="button" class="nav-item" data-route="usuarios">
+        <span class="nav-icon">👥</span> Usuários / Docentes
+      </button>
+      <button type="button" class="nav-item" data-route="arquitetura">
+        <span class="nav-icon">🏗️</span> Arquitetura & Projeto
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div id="user-avatar" class="user-avatar">BD</div>
+        <div class="user-meta">
+          <strong id="user-name-label">Docente</strong>
+          <small id="user-role-label">ROLE_DOCENTE</small>
+        </div>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline btn-sm" style="width:100%;">
+        Sair do Sistema
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Abrir menu">☰</button>
+        <div class="topbar-title">
+          <h2 id="page-title">Dashboard</h2>
+          <p id="page-subtitle">CFP SENAI Plínio Gilberto Kröeff • Visão geral do sistema</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="search" id="global-search" placeholder="Filtrar registros..." />
+        </div>
+
+        <button type="button" id="mode-toggle-btn" class="mode-pill" title="Alternar entre Modo Demonstração e API Spring Boot">
+          <span class="mode-dot"></span>
+          <span id="mode-toggle-text">Modo Demo</span>
+        </button>
+
+        <button type="button" id="quick-new-sapz-btn" class="btn btn-orange btn-sm">
+          + Nova SAPZ
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content"></main>
+  </div>
+</div>
+
+<!-- ========================================================================
+     MODAL GENÉRICO DE FORMULÁRIOS E WIZARD
+     ======================================================================== -->
+<div id="form-modal" class="modal-backdrop hidden">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="form-modal-title">Cadastro</h3>
+      <button type="button" class="modal-close" data-close-modal="form-modal">&times;</button>
+    </div>
+    <form id="dynamic-modal-form">
+      <div id="form-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="form-modal">Cancelar</button>
+        <button type="submit" id="form-modal-submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================================
+     MODAL DE DETALHES / FICHA DA SAPZ
+     ======================================================================== -->
+<div id="detail-modal" class="modal-backdrop hidden">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-header">
+      <h3 id="detail-modal-title">Ficha da Situação de Aprendizagem</h3>
+      <button type="button" class="modal-close" data-close-modal="detail-modal">&times;</button>
+    </div>
+    <div id="detail-modal-body" class="modal-body"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="detail-modal">Fechar</button>
+      <button type="button" id="print-sapz-btn" class="btn btn-primary">🖨️ Imprimir / Salvar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================
+     MODAL DE CONFIRMAÇÃO DE EXCLUSÃO
+     ======================================================================== -->
+<div id="confirm-modal" class="modal-backdrop hidden">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-header">
+      <h3>Confirmar Exclusão</h3>
+      <button type="button" class="modal-close" data-close-modal="confirm-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-modal-message" style="font-size:0.9rem; color:var(--text-main);">
+        Tem certeza que deseja excluir este registro?
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="confirm-modal">Cancelar</button>
+      <button type="button" id="confirm-modal-btn" class="btn btn-danger">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================
+     ÁREA DE IMPRESSÃO E TOASTS
+     ======================================================================== -->
+<section id="print-area"></section>
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+  /* ==========================================================================
+     ESTADO GLOBAL DA APLICAÇÃO
+     ========================================================================== */
+  const STORAGE_KEYS = {
+    DB: 'sagsa_demo_db_v2',
+    SESSION: 'sagsa_session_v2',
+    CONFIG: 'sagsa_config_v2'
+  };
+
+  const AppState = {
+    mode: 'demo', // 'demo' | 'api'
+    apiBaseUrl: 'http://localhost:8080',
+    token: null,
+    user: null,
+    currentRoute: 'dashboard',
+    searchTerm: '',
+    activePrintHtml: '',
+    cache: {
+      cursos: [],
+      ppcs: [],
+      modulos: [],
+      sapzs: [],
+      atividades: [],
+      capacidades: [],
+      criterios: [],
+      usuarios: []
+    }
+  };
+
+  /* ==========================================================================
+     BANCO DE DADOS DEMONSTRAÇÃO (LOCALSTORAGE)
+     ========================================================================== */
+  function getDefaultDemoDB() {
+    return {
+      nextId: 100,
+      usuarios: [
+        { idUsuario: 1, nome: 'Coord. Pedagógica SENAI', email: 'admin@senai.br', senha: '123456', role: 'ROLE_ADMIN' },
+        { idUsuario: 2, nome: 'Prof. Bryan David', email: 'docente@senai.br', senha: '123456', role: 'ROLE_DOCENTE' }
+      ],
+      cursos: [
+        { id: 1, nomeCurso: 'Técnico em Desenvolvimento de Sistemas', eixoTecnologico: 'Informação e Comunicação', cargaHorariaTotal: 1200 },
+        { id: 2, nomeCurso: 'Técnico em Eletromecânica', eixoTecnologico: 'Controle e Processos Industriais', cargaHorariaTotal: 1200 }
+      ],
+      ppcs: [
+        { id: 1, idCurso: 1, nomeCurso: 'Técnico em Desenvolvimento de Sistemas', ano: 2025, versao: 'v2.0', descricao: 'Plano de Curso atualizado conforme MSEP SENAI.' },
+        { id: 2, idCurso: 2, nomeCurso: 'Técnico em Eletromecânica', ano: 2025, versao: 'v1.4', descricao: 'Plano de Curso voltado à manutenção e automação industrial.' }
+      ],
+      modulos: [
+        { id: 1, idPpc: 1, idCurso: 1, nomeModulo: 'Programação de Aplicativos', descricao: 'Desenvolvimento backend e frontend com APIs REST, persistência e segurança.' },
+        { id: 2, idPpc: 1, idCurso: 1, nomeModulo: 'Banco de Dados', descricao: 'Modelagem conceitual, lógica e física, SQL e normalização.' },
+        { id: 3, idPpc: 1, idCurso: 1, nomeModulo: 'Modelagem de Sistemas', descricao: 'Engenharia de requisitos, diagramas UML e arquitetura de software.' },
+        { id: 4, idPpc: 2, idCurso: 2, nomeModulo: 'Automação Industrial e CLP', descricao: 'Lógica ladder, sensores industriais e integração eletropneumática.' }
+      ],
+      sapzs: [
+        {
+          id: 1,
+          titulo: 'SAPZ 01 - API REST de Gestão de Situações de Aprendizagem',
+          descricao: 'Uma escola técnica precisa digitalizar o planejamento pedagógico docente, integrando cursos, unidades curriculares, capacidades e critérios de avaliação.',
+          desafio: 'Projetar e implementar uma API REST segura com autenticação JWT e uma interface web responsiva para cadastro e impressão de fichas de SAPZ.',
+          cargaHorariaTotal: 40,
+          idModulo: 1,
+          usuarioId: 2
+        },
+        {
+          id: 2,
+          titulo: 'SAPZ 02 - Banco de Dados para Rastreabilidade Industrial',
+          descricao: 'Uma indústria metalmecânica do Vale do Sinos enfrenta falhas no rastreamento de lotes de produção e controle de qualidade.',
+          desafio: 'Modelar e implementar o banco de dados relacional normalizado, criando consultas gerenciais e triggers de auditoria.',
+          cargaHorariaTotal: 32,
+          idModulo: 2,
+          usuarioId: 2
+        }
+      ],
+      atividades: [
+        { id: 1, idSapz: 1, titulo: 'Levantamento de Requisitos e Modelagem de Entidades', descricao: 'Mapear entidades, relacionamentos e contratos DTO da aplicação.', cargaHoraria: 10 },
+        { id: 2, idSapz: 1, titulo: 'Implementação dos Endpoints REST e Autenticação JWT', descricao: 'Desenvolver controllers, services, validações e controle de acesso.', cargaHoraria: 18 },
+        { id: 3, idSapz: 1, titulo: 'Integração Frontend e Testes de Usabilidade', descricao: 'Consumir a API na interface web e validar a geração da ficha em PDF.', cargaHoraria: 12 },
+        { id: 4, idSapz: 2, titulo: 'Modelo Entidade-Relacionamento e Script DDL', descricao: 'Construir DER na 3FN e criar as tabelas no SGBD.', cargaHoraria: 16 }
+      ],
+      capacidades: [
+        { id: 1, idModulo: 1, codigo: 'CT01', tipo: 'TECNICA', descricao: 'Desenvolver APIs REST seguindo boas práticas de arquitetura em camadas.' },
+        { id: 2, idModulo: 1, codigo: 'CS01', tipo: 'SOCIOEMOCIONAL', descricao: 'Trabalhar de forma colaborativa cumprindo prazos e padrões de qualidade.' },
+        { id: 3, idModulo: 2, codigo: 'CT02', tipo: 'TECNICA', descricao: 'Modelar bancos de dados relacionais aplicando regras de normalização.' },
+        { id: 4, idModulo: 4, codigo: 'CT03', tipo: 'TECNICA', descricao: 'Programar controladores lógicos programáveis para células automatizadas.' }
+      ],
+      criterios: [
+        { id: 1, idCapacidade: 1, tipo: 'CRITICO', descricao: 'Implementa endpoints CRUD com códigos HTTP adequados e tratamento de exceções.' },
+        { id: 2, idCapacidade: 1, tipo: 'DESEJAVEL', descricao: 'Documenta as rotas com Swagger/OpenAPI e valida campos via Bean Validation.' },
+        { id: 3, idCapacidade: 2, tipo: 'CRITICO', descricao: 'Entrega as tarefas acordadas em equipe utilizando controle de versão Git.' },
+        { id: 4, idCapacidade: 3, tipo: 'CRITICO', descricao: 'Define corretamente chaves primárias, estrangeiras e cardinalidades.' }
+      ]
+    };
+  }
+
+  function loadDemoDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.DB);
+      if (!raw) {
+        const fresh = getDefaultDemoDB();
+        saveDemoDB(fresh);
+        return fresh;
+      }
+      return JSON.parse(raw);
+    } catch {
+      const fresh = getDefaultDemoDB();
+      saveDemoDB(fresh);
+      return fresh;
+    }
+  }
+
+  function saveDemoDB(db) {
+    localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(db));
+  }
+
+  function resetDemoDB() {
+    const fresh = getDefaultDemoDB();
+    saveDemoDB(fresh);
+    showToast('Base restaurada', 'Os dados do Modo Demonstração foram reiniciados.', 'warning');
+    loadRoute(AppState.currentRoute);
+  }
+
+  /* ==========================================================================
+     UTILITÁRIOS
+     ========================================================================== */
+  function escapeHTML(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+  }
+
+  function showToast(title, message = '', type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<strong>${escapeHTML(title)}</strong>${message ? `<p>${escapeHTML(message)}</p>` : ''}`;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      el.style.transition = 'all 0.2s ease';
+      setTimeout(() => el.remove(), 220);
+    }, 3600);
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'US').trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function filterBySearch(items, fields) {
+    const q = AppState.searchTerm.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(item =>
+            fields.some(fn => String(fn(item) || '').toLowerCase().includes(q))
+    );
+  }
+
+  function getCursoDoModulo(modulo) {
+    if (!modulo) return null;
+    if (modulo.idCurso !== undefined && modulo.idCurso !== null) {
+      return AppState.cache.cursos.find(c => Number(c.id) === Number(modulo.idCurso)) || null;
+    }
+    if (modulo.idPpc !== undefined && modulo.idPpc !== null) {
+      const ppc = AppState.cache.ppcs.find(p => Number(p.id) === Number(modulo.idPpc));
+      if (ppc) {
+        return AppState.cache.cursos.find(c => Number(c.id) === Number(ppc.idCurso)) ||
+                AppState.cache.cursos.find(c => String(c.nomeCurso).toLowerCase() === String(ppc.nomeCurso || '').toLowerCase()) ||
+                null;
+      }
+    }
+    return null;
+  }
+
+  function getUnidadesCurricularesPorCurso(cursoId) {
+    const curso = AppState.cache.cursos.find(c => Number(c.id) === Number(cursoId));
+    const ppcIds = AppState.cache.ppcs
+            .filter(p =>
+                    (p.idCurso !== undefined && Number(p.idCurso) === Number(cursoId)) ||
+                    (curso && p.nomeCurso && String(p.nomeCurso).toLowerCase() === String(curso.nomeCurso).toLowerCase())
+            )
+            .map(p => Number(p.id));
+
+    const possuiVinculo = AppState.cache.modulos.some(
+            m => m.idPpc !== undefined || m.idCurso !== undefined
+    );
+
+    if (!possuiVinculo) {
+      return { unidades: AppState.cache.modulos, usouFallback: true };
+    }
+
+    const unidades = AppState.cache.modulos.filter(m =>
+            (m.idCurso !== undefined && Number(m.idCurso) === Number(cursoId)) ||
+            (m.idPpc !== undefined && ppcIds.includes(Number(m.idPpc)))
+    );
+    return { unidades, usouFallback: false };
+  }
+
+  /* ==========================================================================
+     CAMADA DE SERVIÇOS (MODO DEMO + API SPRING BOOT JWT)
+     ========================================================================== */
+  const ApiService = {
+    async request(endpoint, { method = 'GET', body = null, auth = true } = {}) {
+      if (AppState.mode === 'demo') {
+        return this.handleDemoRequest(endpoint, method, body);
+      }
+      return this.handleRealApiRequest(endpoint, method, body, auth);
+    },
+
+    async handleRealApiRequest(endpoint, method, body, auth) {
+      const baseUrl = AppState.apiBaseUrl.replace(/\/+$/, '');
+      const headers = { 'Content-Type': 'application/json' };
+      if (auth && AppState.token) {
+        headers['Authorization'] = `Bearer ${AppState.token}`;
+      }
+
+      const response = await fetch(`${baseUrl}${endpoint}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+
+      if (response.status === 204) return null;
+
+      const text = await response.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = { message: text };
+      }
+
+      if (!response.ok) {
+        const msg = (data && (data.message || data.error || data.detail)) ||
+                `Erro HTTP ${response.status} ao acessar ${endpoint}`;
+        throw new Error(msg);
+      }
+      return data;
+    },
+
+    async handleDemoRequest(endpoint, method, body) {
+      const db = loadDemoDB();
+
+      // Autenticação
+      if (endpoint === '/api/auth/login' && method === 'POST') {
+        const email = String(body.email || '').trim().toLowerCase();
+        const user = db.usuarios.find(u => String(u.email).toLowerCase() === email);
+        if (!user || (user.senha && user.senha !== body.senha)) {
+          throw new Error('E-mail ou senha inválidos. (Demo: docente@senai.br / 123456)');
+        }
+        return {
+          token: 'demo-jwt-token-' + Date.now(),
+          usuario: { idUsuario: user.idUsuario, nome: user.nome, email: user.email, role: user.role }
+        };
+      }
+
+      if (endpoint === '/api/auth/register' && method === 'POST') {
+        const email = String(body.email || '').trim().toLowerCase();
+        if (db.usuarios.some(u => String(u.email).toLowerCase() === email)) {
+          throw new Error('Já existe um usuário cadastrado com este e-mail.');
+        }
+        const novo = {
+          idUsuario: ++db.nextId,
+          nome: body.nome,
+          email,
+          senha: body.senha || '123456',
+          role: body.role || 'ROLE_DOCENTE'
+        };
+        db.usuarios.push(novo);
+        saveDemoDB(db);
+        return {
+          token: 'demo-jwt-token-' + Date.now(),
+          usuario: { idUsuario: novo.idUsuario, nome: novo.nome, email: novo.email, role: novo.role }
+        };
+      }
+
+      // Roteamento CRUD genérico para entidades do Demo DB
+      const routeMap = {
+        '/api/cursos': { key: 'cursos', idField: 'id' },
+        '/api/ppcs': { key: 'ppcs', idField: 'id' },
+        '/api/modulos': { key: 'modulos', idField: 'id' },
+        '/api/sapzs': { key: 'sapzs', idField: 'id' },
+        '/api/atividades': { key: 'atividades', idField: 'id' },
+        '/api/capacidades': { key: 'capacidades', idField: 'id' },
+        '/api/criterios': { key: 'criterios', idField: 'id' },
+        '/api/usuarios': { key: 'usuarios', idField: 'idUsuario' }
+      };
+
+      const match = endpoint.match(/^(\/api\/[a-z]+)(?:\/(\d+))?$/);
+      if (!match || !routeMap[match[1]]) {
+        throw new Error(`Endpoint não mapeado no Modo Demo: ${endpoint}`);
+      }
+
+      const { key, idField } = routeMap[match[1]];
+      const resourceId = match[2] ? Number(match[2]) : null;
+
+      if (method === 'GET') {
+        if (resourceId !== null) {
+          const found = db[key].find(item => Number(item[idField]) === resourceId);
+          if (!found) throw new Error('Registro não encontrado.');
+          return found;
+        }
+        return [...db[key]];
+      }
+
+      if (method === 'POST') {
+        const newId = ++db.nextId;
+        const record = { ...body, [idField]: newId };
+
+        if (key === 'ppcs') {
+          const curso = db.cursos.find(c => Number(c.id) === Number(body.idCurso));
+          record.nomeCurso = curso ? curso.nomeCurso : 'Curso não informado';
+        }
+        if (key === 'modulos') {
+          const ppc = db.ppcs.find(p => Number(p.id) === Number(body.idPpc));
+          record.idCurso = ppc ? ppc.idCurso : null;
+        }
+        if (key === 'usuarios') {
+          const email = String(body.email || '').trim().toLowerCase();
+          if (db.usuarios.some(u => String(u.email).toLowerCase() === email)) {
+            throw new Error('E-mail já cadastrado.');
+          }
+          record.email = email;
+          record.senha = body.senha || '123456';
+        }
+
+        db[key].push(record);
+        saveDemoDB(db);
+        return record;
+      }
+
+      if (method === 'DELETE' && resourceId !== null) {
+        const before = db[key].length;
+        db[key] = db[key].filter(item => Number(item[idField]) !== resourceId);
+        if (db[key].length === before) throw new Error('Registro não encontrado para exclusão.');
+        saveDemoDB(db);
+        return null;
+      }
+
+      throw new Error(`Operação ${method} não suportada em ${endpoint}`);
+    }
+  };
+
+  /* ==========================================================================
+     SINCRONIZAÇÃO DE DADOS & SESSÃO
+     ========================================================================== */
+  function saveConfig() {
+    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify({
+      mode: AppState.mode,
+      apiBaseUrl: AppState.apiBaseUrl
+    }));
+  }
+
+  function loadConfig() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG) || '{}');
+      if (cfg.mode === 'api' || cfg.mode === 'demo') AppState.mode = cfg.mode;
+      if (cfg.apiBaseUrl) AppState.apiBaseUrl = cfg.apiBaseUrl;
+    } catch { /* ignora */ }
+  }
+
+  function saveSession() {
+    localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({
+      token: AppState.token,
+      user: AppState.user
+    }));
+  }
+
+  function clearSession() {
+    AppState.token = null;
+    AppState.user = null;
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+  }
+
+  function restoreSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (s && s.token && s.user) {
+        AppState.token = s.token;
+        AppState.user = s.user;
+        return true;
+      }
+    } catch { /* ignora */ }
+    return false;
+  }
+
+  function updateModeUI() {
+    const authLabel = document.getElementById('auth-mode-label');
+    const authToggle = document.getElementById('auth-toggle-mode-btn');
+    const authUrlBox = document.getElementById('auth-api-url-box');
+    const authUrlInput = document.getElementById('auth-api-url');
+    const topToggle = document.getElementById('mode-toggle-btn');
+    const topText = document.getElementById('mode-toggle-text');
+
+    if (authUrlInput) authUrlInput.value = AppState.apiBaseUrl;
+
+    if (AppState.mode === 'demo') {
+      if (authLabel) {
+        authLabel.textContent = 'Modo Demonstração';
+        authLabel.className = 'badge badge-orange';
+      }
+      if (authToggle) authToggle.textContent = 'Alternar para API';
+      if (authUrlBox) authUrlBox.classList.add('hidden');
+      if (topToggle) topToggle.classList.remove('api-mode');
+      if (topText) topText.textContent = 'Modo Demo';
+    } else {
+      if (authLabel) {
+        authLabel.textContent = 'API Spring Boot';
+        authLabel.className = 'badge badge-success';
+      }
+      if (authToggle) authToggle.textContent = 'Alternar para Demo';
+      if (authUrlBox) authUrlBox.classList.remove('hidden');
+      if (topToggle) topToggle.classList.add('api-mode');
+      if (topText) topText.textContent = 'API Spring Boot';
+    }
+  }
+
+  async function refreshAllData() {
+    const endpoints = [
+      ['cursos', '/api/cursos'],
+      ['ppcs', '/api/ppcs'],
+      ['modulos', '/api/modulos'],
+      ['sapzs', '/api/sapzs'],
+      ['atividades', '/api/atividades'],
+      ['capacidades', '/api/capacidades'],
+      ['criterios', '/api/criterios'],
+      ['usuarios', '/api/usuarios']
+    ];
+
+    await Promise.all(endpoints.map(async ([key, url]) => {
+      try {
+        const data = await ApiService.request(url);
+        AppState.cache[key] = Array.isArray(data) ? data : [];
+      } catch (err) {
+        console.warn(`Falha ao carregar ${url}:`, err.message);
+        AppState.cache[key] = AppState.cache[key] || [];
+      }
+    }));
+  }
+
+  /* ==========================================================================
+     CONTROLE DE ROTAS & SIDEBAR
+     ========================================================================== */
+  const ROUTE_META = {
+    dashboard: { title: 'Dashboard', subtitle: 'CFP SENAI Plínio Gilberto Kröeff • Visão geral pedagógica' },
+    sapzs: { title: 'Situações de Aprendizagem (SAPZ)', subtitle: 'Fluxo guiado: Curso → Unidade Curricular → SAPZ' },
+    atividades: { title: 'Atividades das SAPZs', subtitle: 'Desdobramento prático e distribuição de carga horária' },
+    cursos: { title: 'Cursos Técnicos e de Qualificação', subtitle: 'Catálogo institucional de cursos do SENAI' },
+    ppcs: { title: 'Planos de Curso (PPCs)', subtitle: 'Versões curriculares vinculadas aos cursos' },
+    modulos: { title: 'Unidades Curriculares (Módulos)', subtitle: 'Componentes curriculares vinculados aos PPCs' },
+    capacidades: { title: 'Capacidades Técnicas e Socioemocionais', subtitle: 'Competências desenvolvidas por Unidade Curricular' },
+    criterios: { title: 'Critérios de Avaliação', subtitle: 'Indicadores críticos e desejáveis por capacidade' },
+    usuarios: { title: 'Usuários & Docentes', subtitle: 'Gestão de perfis ROLE_ADMIN e ROLE_DOCENTE' },
+    arquitetura: { title: 'Arquitetura & Projeto', subtitle: 'Documentação técnica do SAGSA e configuração da API' }
+  };
+
+  function toggleMobileSidebar(forceState) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', shouldOpen);
+    overlay.classList.toggle('hidden', !shouldOpen);
+  }
+
+  async function loadRoute(route, skipFetch = false) {
+    AppState.currentRoute = route;
+    const meta = ROUTE_META[route] || ROUTE_META.dashboard;
+    document.getElementById('page-title').textContent = meta.title;
+    document.getElementById('page-subtitle').textContent = meta.subtitle;
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.route === route);
+    });
+
+    toggleMobileSidebar(false);
+
+    if (!skipFetch) {
+      await refreshAllData();
+    }
+    renderCurrentRoute();
+  }
+
+  function renderCurrentRoute() {
+    const map = {
+      dashboard: renderDashboard,
+      sapzs: renderSapzs,
+      atividades: renderAtividades,
+      cursos: renderCursos,
+      ppcs: renderPpcs,
+      modulos: renderModulos,
+      capacidades: renderCapacidades,
+      criterios: renderCriterios,
+      usuarios: renderUsuarios,
+      arquitetura: renderArquitetura
+    };
+    const fn = map[AppState.currentRoute] || renderDashboard;
+    fn();
+  }
+
+  /* ==========================================================================
+     RENDERIZADORES DAS TELAS
+     ========================================================================== */
+  function renderDashboard() {
+    const container = document.getElementById('main-content');
+    const { sapzs, cursos, modulos, atividades, capacidades, criterios } = AppState.cache;
+    const totalHoras = sapzs.reduce((sum, s) => sum + Number(s.cargaHorariaTotal || 0), 0);
+
+    const recentSapzs = [...sapzs].reverse().slice(0, 5);
+
+    container.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card orange">
+            <span class="kpi-label">Situações (SAPZ)</span>
+            <span class="kpi-value">${sapzs.length}</span>
+            <span class="kpi-foot">${totalHoras}h planejadas no total</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Cursos & UCs</span>
+            <span class="kpi-value">${cursos.length} / ${modulos.length}</span>
+            <span class="kpi-foot">${AppState.cache.ppcs.length} PPC(s) cadastrados</span>
+          </div>
+          <div class="kpi-card navy">
+            <span class="kpi-label">Atividades</span>
+            <span class="kpi-value">${atividades.length}</span>
+            <span class="kpi-foot">Desdobramentos nas SAPZs</span>
+          </div>
+          <div class="kpi-card green">
+            <span class="kpi-label">Capacidades & Critérios</span>
+            <span class="kpi-value">${capacidades.length} / ${criterios.length}</span>
+            <span class="kpi-foot">Matriz de avaliação MSEP</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Situações de Aprendizagem Recentes</h3>
+              <p>Clique em "Ver Ficha" para visualizar ou imprimir o documento pedagógico em PDF</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadRoute('sapzs', true)">Ver Todas</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCreateSapzModal()">+ Nova SAPZ</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            ${recentSapzs.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>Título da SAPZ</th>
+                    <th>Curso</th>
+                    <th>Unidade Curricular</th>
+                    <th>Carga Horária</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recentSapzs.map(s => {
+      const mod = AppState.cache.modulos.find(m => Number(m.id) === Number(s.idModulo));
+      const curso = getCursoDoModulo(mod);
+      return `
+                      <tr>
+                        <td><strong>${escapeHTML(s.titulo)}</strong></td>
+                        <td>${escapeHTML(curso ? curso.nomeCurso : '—')}</td>
+                        <td><span class="badge badge-blue">${escapeHTML(mod ? mod.nomeModulo : `Módulo #${s.idModulo}`)}</span></td>
+                        <td><strong>${s.cargaHorariaTotal}h</strong></td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-outline btn-sm" onclick="openSapzDetails(${s.id})">📄 Ver Ficha</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhuma SAPZ cadastrada ainda</h4>
+                <p>Inicie criando sua primeira Situação de Aprendizagem pelo fluxo guiado.</p>
+                <button type="button" class="btn btn-primary" onclick="openCreateSapzModal()">+ Criar Primeira SAPZ</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderSapzs() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.sapzs, [
+      s => s.titulo,
+      s => s.descricao,
+      s => s.desafio,
+      s => {
+        const m = AppState.cache.modulos.find(x => Number(x.id) === Number(s.idModulo));
+        return m ? m.nomeModulo : '';
+      },
+      s => {
+        const m = AppState.cache.modulos.find(x => Number(x.id) === Number(s.idModulo));
+        const c = getCursoDoModulo(m);
+        return c ? c.nomeCurso : '';
+      }
+    ]);
+
+    container.innerHTML = `
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header">
+            <div>
+              <h3>Catálogo de Situações de Aprendizagem (${list.length})</h3>
+              <p>Criação guiada em 3 etapas: 1. Curso → 2. Unidade Curricular → 3. Dados da SAPZ</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateSapzModal()">+ Nova SAPZ</button>
+          </div>
+        </div>
+
+        ${list.length ? `
+          <div class="sapz-grid">
+            ${list.map(s => {
+      const mod = AppState.cache.modulos.find(m => Number(m.id) === Number(s.idModulo));
+      const curso = getCursoDoModulo(mod);
+      const docente = AppState.cache.usuarios.find(u => Number(u.idUsuario) === Number(s.usuarioId));
+      const qtdAtiv = AppState.cache.atividades.filter(a => Number(a.idSapz) === Number(s.id)).length;
+
+      return `
+                <article class="sapz-card">
+                  <div class="sapz-card-meta">
+                    <span class="badge badge-navy">${escapeHTML(curso ? curso.nomeCurso : 'Curso não vinculado')}</span>
+                    <span class="badge badge-blue">${escapeHTML(mod ? mod.nomeModulo : `UC #${s.idModulo}`)}</span>
+                  </div>
+                  <h4 class="sapz-card-title">${escapeHTML(s.titulo)}</h4>
+                  <p class="sapz-card-desc">${escapeHTML(s.descricao)}</p>
+                  <div class="sapz-card-meta">
+                    <span class="badge badge-orange">${s.cargaHorariaTotal}h</span>
+                    <span class="badge badge-success">${qtdAtiv} atividade(s)</span>
+                    <span class="badge badge-navy">Docente: ${escapeHTML(docente ? docente.nome : `#${s.usuarioId}`)}</span>
+                  </div>
+                  <div class="sapz-card-footer">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openSapzDetails(${s.id})">📄 Ficha / PDF</button>
+                    <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/sapzs/${s.id}', 'Excluir a SAPZ &quot;${escapeHTML(s.titulo)}&quot;?')">Excluir</button>
+                  </div>
+                </article>
+              `;
+    }).join('')}
+          </div>
+        ` : `
+          <div class="card">
+            <div class="empty-state">
+              <h4>Nenhuma Situação de Aprendizagem encontrada</h4>
+              <p>Ajuste o filtro de busca ou crie uma nova SAPZ agora mesmo.</p>
+              <button type="button" class="btn btn-primary" onclick="openCreateSapzModal()">+ Nova SAPZ</button>
+            </div>
+          </div>
+        `}
+      `;
+  }
+
+  function renderAtividades() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.atividades, [
+      a => a.titulo,
+      a => a.descricao,
+      a => {
+        const s = AppState.cache.sapzs.find(x => Number(x.id) === Number(a.idSapz));
+        return s ? s.titulo : '';
+      }
+    ]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Atividades (${list.length})</h3>
+              <p>Etapas práticas vinculadas a cada Situação de Aprendizagem</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateAtividadeModal()">+ Nova Atividade</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Atividade</th>
+                    <th>SAPZ Vinculada</th>
+                    <th>Carga Horária</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(a => {
+      const sapz = AppState.cache.sapzs.find(s => Number(s.id) === Number(a.idSapz));
+      return `
+                      <tr>
+                        <td>#${a.id}</td>
+                        <td>
+                          <strong>${escapeHTML(a.titulo)}</strong>
+                          <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(a.descricao)}</div>
+                        </td>
+                        <td><span class="badge badge-blue">${escapeHTML(sapz ? sapz.titulo : `SAPZ #${a.idSapz}`)}</span></td>
+                        <td><strong>${a.cargaHoraria}h</strong></td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/atividades/${a.id}', 'Excluir a atividade &quot;${escapeHTML(a.titulo)}&quot;?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhuma atividade cadastrada</h4>
+                <p>Adicione atividades para detalhar a execução de cada SAPZ.</p>
+                <button type="button" class="btn btn-primary" onclick="openCreateAtividadeModal()">+ Nova Atividade</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderCursos() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.cursos, [c => c.nomeCurso, c => c.eixoTecnologico]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Cursos (${list.length})</h3>
+              <p>Cursos técnicos e de qualificação profissional</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateCursoModal()">+ Novo Curso</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nome do Curso</th>
+                    <th>Eixo Tecnológico</th>
+                    <th>Carga Horária</th>
+                    <th>UCs Vinculadas</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(c => {
+      const { unidades } = getUnidadesCurricularesPorCurso(c.id);
+      return `
+                      <tr>
+                        <td>#${c.id}</td>
+                        <td><strong>${escapeHTML(c.nomeCurso)}</strong></td>
+                        <td><span class="badge badge-navy">${escapeHTML(c.eixoTecnologico)}</span></td>
+                        <td><strong>${c.cargaHorariaTotal}h</strong></td>
+                        <td><span class="badge badge-orange">${unidades.length} UC(s)</span></td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/cursos/${c.id}', 'Excluir o curso &quot;${escapeHTML(c.nomeCurso)}&quot;?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhum curso cadastrado</h4>
+                <button type="button" class="btn btn-primary" onclick="openCreateCursoModal()">+ Novo Curso</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderPpcs() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.ppcs, [p => p.nomeCurso, p => p.versao, p => p.descricao, p => p.ano]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Planos de Curso — PPCs (${list.length})</h3>
+              <p>Vinculam as Unidades Curriculares (Módulos) aos Cursos</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreatePpcModal()">+ Novo PPC</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Curso</th>
+                    <th>Ano / Versão</th>
+                    <th>Descrição</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(p => {
+      const curso = AppState.cache.cursos.find(c => Number(c.id) === Number(p.idCurso));
+      return `
+                      <tr>
+                        <td>#${p.id}</td>
+                        <td><strong>${escapeHTML(curso ? curso.nomeCurso : (p.nomeCurso || `Curso #${p.idCurso}`))}</strong></td>
+                        <td><span class="badge badge-blue">${escapeHTML(p.ano)} • ${escapeHTML(p.versao || 'v1.0')}</span></td>
+                        <td>${escapeHTML(p.descricao || '—')}</td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/ppcs/${p.id}', 'Excluir o PPC #${p.id}?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhum PPC cadastrado</h4>
+                <button type="button" class="btn btn-primary" onclick="openCreatePpcModal()">+ Novo PPC</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderModulos() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.modulos, [
+      m => m.nomeModulo,
+      m => m.descricao,
+      m => {
+        const c = getCursoDoModulo(m);
+        return c ? c.nomeCurso : '';
+      }
+    ]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Unidades Curriculares / Módulos (${list.length})</h3>
+              <p>Utilizadas na Etapa 2 do Wizard de criação de SAPZ</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateModuloModal()">+ Nova Unidade Curricular</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Unidade Curricular (Módulo)</th>
+                    <th>Curso Vinculado</th>
+                    <th>PPC</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(m => {
+      const curso = getCursoDoModulo(m);
+      return `
+                      <tr>
+                        <td>#${m.id}</td>
+                        <td>
+                          <strong>${escapeHTML(m.nomeModulo)}</strong>
+                          <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(m.descricao || '')}</div>
+                        </td>
+                        <td><span class="badge badge-navy">${escapeHTML(curso ? curso.nomeCurso : '—')}</span></td>
+                        <td><span class="badge badge-blue">${m.idPpc ? `PPC #${m.idPpc}` : '—'}</span></td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/modulos/${m.id}', 'Excluir a UC &quot;${escapeHTML(m.nomeModulo)}&quot;?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhuma Unidade Curricular cadastrada</h4>
+                <button type="button" class="btn btn-primary" onclick="openCreateModuloModal()">+ Nova Unidade Curricular</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderCapacidades() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.capacidades, [c => c.codigo, c => c.descricao, c => c.tipo]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Capacidades (${list.length})</h3>
+              <p>Capacidades técnicas e socioemocionais associadas às Unidades Curriculares</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateCapacidadeModal()">+ Nova Capacidade</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Unidade Curricular</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(c => {
+      const mod = AppState.cache.modulos.find(m => Number(m.id) === Number(c.idModulo));
+      const isTec = String(c.tipo).toUpperCase() === 'TECNICA';
+      return `
+                      <tr>
+                        <td><strong>${escapeHTML(c.codigo || `#${c.id}`)}</strong></td>
+                        <td><span class="badge ${isTec ? 'badge-blue' : 'badge-orange'}">${isTec ? 'Técnica' : 'Socioemocional'}</span></td>
+                        <td>${escapeHTML(c.descricao)}</td>
+                        <td>${escapeHTML(mod ? mod.nomeModulo : `UC #${c.idModulo}`)}</td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/capacidades/${c.id}', 'Excluir esta capacidade?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhuma capacidade cadastrada</h4>
+                <button type="button" class="btn btn-primary" onclick="openCreateCapacidadeModal()">+ Nova Capacidade</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderCriterios() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.criterios, [c => c.descricao, c => c.tipo]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Critérios de Avaliação (${list.length})</h3>
+              <p>Critérios críticos e desejáveis vinculados às capacidades</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateCriterioModal()">+ Novo Critério</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Tipo</th>
+                    <th>Descrição do Critério</th>
+                    <th>Capacidade</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(cr => {
+      const cap = AppState.cache.capacidades.find(c => Number(c.id) === Number(cr.idCapacidade));
+      const isCritico = String(cr.tipo).toUpperCase() === 'CRITICO';
+      return `
+                      <tr>
+                        <td>#${cr.id}</td>
+                        <td><span class="badge ${isCritico ? 'badge-danger' : 'badge-success'}">${isCritico ? 'Crítico' : 'Desejável'}</span></td>
+                        <td>${escapeHTML(cr.descricao)}</td>
+                        <td><span class="badge badge-navy">${escapeHTML(cap ? `${cap.codigo || 'CAP'} - ${cap.descricao.slice(0, 42)}...` : `Cap #${cr.idCapacidade}`)}</span></td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/criterios/${cr.id}', 'Excluir este critério de avaliação?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhum critério cadastrado</h4>
+                <button type="button" class="btn btn-primary" onclick="openCreateCriterioModal()">+ Novo Critério</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderUsuarios() {
+    const container = document.getElementById('main-content');
+    const list = filterBySearch(AppState.cache.usuarios, [u => u.nome, u => u.email, u => u.role]);
+
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Usuários & Docentes (${list.length})</h3>
+              <p>Responsáveis pela criação e gestão das Situações de Aprendizagem</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateUsuarioModal()">+ Novo Usuário</button>
+          </div>
+          <div class="table-responsive">
+            ${list.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Perfil</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(u => {
+      const isAdmin = String(u.role).includes('ADMIN');
+      return `
+                      <tr>
+                        <td>#${u.idUsuario}</td>
+                        <td><strong>${escapeHTML(u.nome)}</strong></td>
+                        <td>${escapeHTML(u.email)}</td>
+                        <td><span class="badge ${isAdmin ? 'badge-orange' : 'badge-blue'}">${isAdmin ? 'Administrador' : 'Docente'}</span></td>
+                        <td class="actions-cell">
+                          <button type="button" class="btn btn-ghost-danger btn-sm" onclick="confirmDelete('/api/usuarios/${u.idUsuario}', 'Excluir o usuário &quot;${escapeHTML(u.nome)}&quot;?')">Excluir</button>
+                        </td>
+                      </tr>
+                    `;
+    }).join('')}
+                </tbody>
+              </table>
+            ` : `
+              <div class="empty-state">
+                <h4>Nenhum usuário encontrado</h4>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+  }
+
+  function renderArquitetura() {
+    const container = document.getElementById('main-content');
+    container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Configuração de Conexão & Ambiente</h3>
+              <p>Alterne entre a base local demonstrativa e o backend Spring Boot em tempo real</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="arch-api-url">URL Base da API Spring Boot</label>
+                <input type="url" id="arch-api-url" class="form-control" value="${escapeHTML(AppState.apiBaseUrl)}" placeholder="http://localhost:8080" />
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="save-api-url-btn">Salvar URL</button>
+                <button type="button" class="btn btn-outline" id="arch-toggle-mode-btn">
+                  ${AppState.mode === 'demo' ? 'Mudar para API Spring Boot' : 'Mudar para Modo Demo'}
+                </button>
+                <button type="button" class="btn btn-ghost-danger" onclick="resetDemoDB()">Resetar Dados Demo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Arquitetura do Projeto SAGSA</h3>
+              <p>CFP SENAI Plínio Gilberto Kröeff — São Leopoldo/RS</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="arch-grid">
+              <div class="arch-box">
+                <h4>Hierarquia Pedagógica</h4>
+                <ul>
+                  <li><strong>Curso</strong> → possui um ou mais <strong>PPCs</strong></li>
+                  <li><strong>PPC</strong> → agrupa <strong>Unidades Curriculares (Módulos)</strong></li>
+                  <li><strong>Unidade Curricular</strong> → origina <strong>SAPZs</strong> e <strong>Capacidades</strong></li>
+                  <li><strong>SAPZ</strong> → desdobrada em <strong>Atividades</strong></li>
+                  <li><strong>Capacidade</strong> → avaliada via <strong>Critérios</strong></li>
+                </ul>
+              </div>
+              <div class="arch-box">
+                <h4>Endpoints REST Consumidos</h4>
+                <ul>
+                  <li><code>POST /api/auth/login</code> e <code>/api/auth/register</code></li>
+                  <li><code>GET / POST / DELETE /api/cursos</code></li>
+                  <li><code>GET / POST / DELETE /api/ppcs</code></li>
+                  <li><code>GET / POST / DELETE /api/modulos</code> (com <code>idPpc</code> e <code>idCurso</code>)</li>
+                  <li><code>GET / POST / DELETE /api/sapzs</code></li>
+                  <li><code>GET / POST / DELETE /api/atividades</code>, <code>/capacidades</code>, <code>/criterios</code>, <code>/usuarios</code></li>
+                </ul>
+              </div>
+              <div class="arch-box">
+                <h4>Frontend SPA</h4>
+                <ul>
+                  <li>HTML5, CSS3 e JavaScript puro (sem dependências externas)</li>
+                  <li>Wizard de 3 etapas para garantia de vínculo Curso → UC → SAPZ</li>
+                  <li>Autenticação Bearer JWT com fallback para <code>localStorage</code></li>
+                  <li>Folha de estilos <code>@media print</code> dedicada para PDF</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+    document.getElementById('save-api-url-btn').addEventListener('click', () => {
+      const val = document.getElementById('arch-api-url').value.trim();
+      if (!val) return;
+      AppState.apiBaseUrl = val;
+      saveConfig();
+      showToast('Configuração salva', `API configurada para ${val}`, 'success');
+    });
+
+    document.getElementById('arch-toggle-mode-btn').addEventListener('click', toggleAppMode);
+  }
+
+  /* ==========================================================================
+     MODAL GENÉRICO & WIZARD DE CRIAÇÃO DE SAPZ (3 ETAPAS)
+     ========================================================================== */
+  let currentFormSubmitHandler = null;
+
+  function openFormModal(title, fieldsHtml, onSubmit) {
+    const titleEl = document.getElementById('form-modal-title');
+    const bodyEl = document.getElementById('form-modal-body');
+    const submitBtn = document.getElementById('form-modal-submit');
+    if (titleEl) titleEl.textContent = title;
+    if (submitBtn) {
+      submitBtn.classList.remove('hidden');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Salvar';
+    }
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+          <div id="modal-form-error" class="form-error-box hidden"></div>
+          ${fieldsHtml}
+        `;
+    }
+    currentFormSubmitHandler = onSubmit;
+    openModal('form-modal');
+  }
+
+  function openCreateSapzModal() {
+    const loggedEmail = String((AppState.user && AppState.user.email) || '').toLowerCase();
+    const docenteLogado = AppState.cache.usuarios.find(
+            u => String(u.email).toLowerCase() === loggedEmail
+    );
+
+    const wizard = {
+      step: 1, // 1 = Curso | 2 = Unidade Curricular | 3 = Dados da SAPZ
+      cursoId: null,
+      moduloId: null,
+      form: {
+        titulo: '',
+        descricao: '',
+        desafio: '',
+        cargaHorariaTotal: '',
+        usuarioId: docenteLogado ? String(docenteLogado.idUsuario) : ''
+      }
+    };
+
+    openFormModal(
+            'Nova Situação de Aprendizagem (SAPZ)',
+            `<div id="sapz-wizard-root"></div>`,
+            async (data) => {
+              if (wizard.step !== 3 || !wizard.cursoId || !wizard.moduloId) {
+                throw new Error('Selecione primeiro o Curso e a Unidade Curricular.');
+              }
+              await ApiService.request('/api/sapzs', {
+                method: 'POST',
+                body: {
+                  titulo: data.titulo,
+                  descricao: data.descricao,
+                  desafio: data.desafio,
+                  cargaHorariaTotal: Number(data.cargaHorariaTotal),
+                  idModulo: Number(wizard.moduloId),
+                  usuarioId: Number(data.usuarioId)
+                }
+              });
+              showToast('SAPZ criada!', 'Situação de Aprendizagem cadastrada com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+
+    const root = document.getElementById('sapz-wizard-root');
+    const submitBtn = document.getElementById('form-modal-submit');
+    const errBox = document.getElementById('modal-form-error');
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && wizard.step < 3) {
+        e.preventDefault();
+      }
+    });
+
+    function saveStep3Draft() {
+      if (wizard.step !== 3) return;
+      ['titulo', 'descricao', 'desafio', 'cargaHorariaTotal', 'usuarioId'].forEach((field) => {
+        const el = root.querySelector(`[name="${field}"]`);
+        if (el) wizard.form[field] = el.value;
+      });
+    }
+
+    function renderStepper() {
+      const steps = [
+        { num: 1, label: '1. Curso' },
+        { num: 2, label: '2. Unidade Curricular' },
+        { num: 3, label: '3. Criar SAPZ' }
+      ];
+      return `
+          <div class="wizard-steps">
+            ${steps.map(s => {
+        const cls = wizard.step === s.num ? 'active' : (wizard.step > s.num ? 'done' : '');
+        const icon = wizard.step > s.num ? '✓' : s.num;
+        return `
+                <div class="wizard-step ${cls}">
+                  <span class="wizard-step-num">${icon}</span>
+                  <span>${s.label}</span>
+                </div>
+              `;
+      }).join('')}
+          </div>
+        `;
+    }
+
+    function renderWizard() {
+      if (errBox) errBox.classList.add('hidden');
+
+      if (submitBtn) {
+        submitBtn.classList.toggle('hidden', wizard.step !== 3);
+        submitBtn.textContent = 'Criar SAPZ';
+      }
+
+      const cursoSelecionado = AppState.cache.cursos.find(c => Number(c.id) === Number(wizard.cursoId));
+      const moduloSelecionado = AppState.cache.modulos.find(m => Number(m.id) === Number(wizard.moduloId));
+
+      // ETAPA 1: ESCOLHER O CURSO
+      if (wizard.step === 1) {
+        const cursos = AppState.cache.cursos;
+        root.innerHTML = `
+            ${renderStepper()}
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+              Escolha o <strong>Curso</strong> para o qual deseja criar a Situação de Aprendizagem:
+            </p>
+            ${cursos.length ? `
+              <div class="wizard-list">
+                ${cursos.map(c => {
+          const { unidades, usouFallback } = getUnidadesCurricularesPorCurso(c.id);
+          const selected = Number(wizard.cursoId) === Number(c.id);
+          return `
+                    <button type="button" class="wizard-option-card ${selected ? 'selected' : ''}" data-select-curso="${c.id}">
+                      <strong>${escapeHTML(c.nomeCurso)}</strong>
+                      <div class="wizard-option-meta">
+                        <span class="badge badge-navy">${escapeHTML(c.eixoTecnologico)}</span>
+                        <span class="badge badge-blue">${c.cargaHorariaTotal}h</span>
+                        ${!usouFallback ? `<span class="badge badge-orange">${unidades.length} UC(s)</span>` : ''}
+                      </div>
+                    </button>
+                  `;
+        }).join('')}
+              </div>
+              <div class="wizard-nav-actions">
+                <span style="font-size:0.78rem; color:var(--text-muted);">
+                  ${cursoSelecionado ? `Selecionado: <strong>${escapeHTML(cursoSelecionado.nomeCurso)}</strong>` : 'Nenhum curso selecionado'}
+                </span>
+                <button type="button" id="wiz-next-1" class="btn btn-primary" ${!wizard.cursoId ? 'disabled' : ''}>
+                  Avançar para Unidade Curricular →
+                </button>
+              </div>
+            ` : `
+              <div class="empty-state" style="padding:26px 12px;">
+                <h4>Nenhum curso cadastrado</h4>
+                <p style="margin-bottom:14px;">Cadastre um curso antes de iniciar a criação de uma SAPZ.</p>
+                <button type="button" id="wiz-goto-curso" class="btn btn-primary">+ Cadastrar Curso</button>
+              </div>
+            `}
+          `;
+
+        root.querySelectorAll('[data-select-curso]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.selectCurso);
+            if (wizard.cursoId !== id) {
+              wizard.cursoId = id;
+              wizard.moduloId = null;
+            }
+            renderWizard();
+          });
+        });
+
+        const nextBtn = root.querySelector('#wiz-next-1');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            if (!wizard.cursoId) return;
+            wizard.step = 2;
+            renderWizard();
+          });
+        }
+
+        const gotoCurso = root.querySelector('#wiz-goto-curso');
+        if (gotoCurso) gotoCurso.addEventListener('click', () => openCreateCursoModal());
+        return;
+      }
+
+      // ETAPA 2: ESCOLHER A UNIDADE CURRICULAR
+      if (wizard.step === 2) {
+        const { unidades, usouFallback } = getUnidadesCurricularesPorCurso(wizard.cursoId);
+        root.innerHTML = `
+            ${renderStepper()}
+            <div class="wizard-summary-bar">
+              <div>
+                <small>Curso Selecionado</small>
+                <strong>${escapeHTML(cursoSelecionado ? cursoSelecionado.nomeCurso : '—')}</strong>
+              </div>
+              <button type="button" id="wiz-change-curso" class="btn btn-outline btn-sm">Trocar Curso</button>
+            </div>
+
+            ${usouFallback ? `
+              <div style="background:var(--warning-light); border:1px solid #FDE68A; color:#92400E; padding:9px 12px; border-radius:var(--radius-sm); font-size:0.78rem; margin-bottom:12px;">
+                Aviso: a API ainda não retornou o vínculo de curso nos módulos; exibindo todas as Unidades Curriculares cadastradas.
+              </div>
+            ` : ''}
+
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+              Agora selecione a <strong>Unidade Curricular (Módulo)</strong> vinculada a este curso:
+            </p>
+
+            ${unidades.length ? `
+              <div class="wizard-list">
+                ${unidades.map(m => {
+          const selected = Number(wizard.moduloId) === Number(m.id);
+          return `
+                    <button type="button" class="wizard-option-card ${selected ? 'selected' : ''}" data-select-modulo="${m.id}">
+                      <strong>#${m.id} - ${escapeHTML(m.nomeModulo)}</strong>
+                      <p>${escapeHTML(m.descricao || '')}</p>
+                    </button>
+                  `;
+        }).join('')}
+              </div>
+              <div class="wizard-nav-actions">
+                <button type="button" id="wiz-back-2" class="btn btn-outline">← Voltar</button>
+                <button type="button" id="wiz-next-2" class="btn btn-primary" ${!wizard.moduloId ? 'disabled' : ''}>
+                  Avançar para Dados da SAPZ →
+                </button>
+              </div>
+            ` : `
+              <div class="empty-state" style="padding:24px 12px;">
+                <h4>Nenhuma Unidade Curricular encontrada</h4>
+                <p style="margin-bottom:14px;">Este curso ainda não possui módulos/unidades curriculares vinculados ao seu PPC.</p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" id="wiz-back-2" class="btn btn-outline">← Escolher outro Curso</button>
+                  <button type="button" id="wiz-goto-modulo" class="btn btn-primary">+ Cadastrar Unidade Curricular</button>
+                </div>
+              </div>
+            `}
+          `;
+
+        root.querySelectorAll('[data-select-modulo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            wizard.moduloId = Number(btn.dataset.selectModulo);
+            renderWizard();
+          });
+        });
+
+        const changeCurso = root.querySelector('#wiz-change-curso');
+        if (changeCurso) changeCurso.addEventListener('click', () => { wizard.step = 1; renderWizard(); });
+
+        const backBtn = root.querySelector('#wiz-back-2');
+        if (backBtn) backBtn.addEventListener('click', () => { wizard.step = 1; renderWizard(); });
+
+        const nextBtn = root.querySelector('#wiz-next-2');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            if (!wizard.moduloId) return;
+            wizard.step = 3;
+            renderWizard();
+          });
+        }
+
+        const gotoModulo = root.querySelector('#wiz-goto-modulo');
+        if (gotoModulo) gotoModulo.addEventListener('click', () => openCreateModuloModal());
+        return;
+      }
+
+      // ETAPA 3: CRIAR A SAPZ
+      const usuariosOpts = AppState.cache.usuarios.map(u => {
+        const sel = String(u.idUsuario) === String(wizard.form.usuarioId) ? 'selected' : '';
+        return `<option value="${u.idUsuario}" ${sel}>${escapeHTML(u.nome)} (${escapeHTML(u.email)})</option>`;
+      }).join('');
+
+      root.innerHTML = `
+          ${renderStepper()}
+          <div class="wizard-summary-bar">
+            <div>
+              <small>Curso &amp; Unidade Curricular</small>
+              <strong>${escapeHTML(cursoSelecionado ? cursoSelecionado.nomeCurso : '—')}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                ${escapeHTML(moduloSelecionado ? moduloSelecionado.nomeModulo : '—')}
+              </div>
+            </div>
+            <button type="button" id="wiz-back-3" class="btn btn-outline btn-sm">← Alterar</button>
+          </div>
+
+          <input type="hidden" name="idModulo" value="${wizard.moduloId}" />
+
+          <div class="form-group">
+            <label class="form-label">Título da SAPZ <span class="req">*</span></label>
+            <input type="text" name="titulo" class="form-control" maxlength="100"
+              value="${escapeHTML(wizard.form.titulo)}"
+              placeholder="Ex: SAPZ 03 - Sistema de Controle de Estoque" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrição / Contextualização <span class="req">*</span></label>
+            <textarea name="descricao" class="form-control" maxlength="255"
+              placeholder="Descreva o contexto industrial e objetivos da situação..." required>${escapeHTML(wizard.form.descricao)}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Desafio Proposto <span class="req">*</span></label>
+            <textarea name="desafio" class="form-control" maxlength="255"
+              placeholder="Qual problema real os estudantes deverão resolver?" required>${escapeHTML(wizard.form.desafio)}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Carga Horária Total (h) <span class="req">*</span></label>
+              <input type="number" name="cargaHorariaTotal" class="form-control" min="1"
+                value="${escapeHTML(wizard.form.cargaHorariaTotal)}"
+                placeholder="Ex: 40" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Docente Responsável <span class="req">*</span></label>
+              <select name="usuarioId" class="form-control" required>
+                <option value="">Selecione o docente...</option>
+                ${usuariosOpts}
+              </select>
+            </div>
+          </div>
+        `;
+
+      const back3 = root.querySelector('#wiz-back-3');
+      if (back3) {
+        back3.addEventListener('click', () => {
+          saveStep3Draft();
+          wizard.step = 2;
+          renderWizard();
+        });
+      }
+    }
+
+    renderWizard();
+  }
+
+  /* ==========================================================================
+     OUTROS MODAIS DE CADASTRO
+     ========================================================================== */
+  function openCreateCursoModal() {
+    openFormModal(
+            'Novo Curso',
+            `
+          <div class="form-group">
+            <label class="form-label">Nome do Curso <span class="req">*</span></label>
+            <input type="text" name="nomeCurso" class="form-control" placeholder="Ex: Técnico em Automação Industrial" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Eixo Tecnológico <span class="req">*</span></label>
+              <input type="text" name="eixoTecnologico" class="form-control" placeholder="Ex: Controle e Processos Industriais" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Carga Horária Total (h) <span class="req">*</span></label>
+              <input type="number" name="cargaHorariaTotal" class="form-control" min="1" placeholder="1200" required />
+            </div>
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/cursos', {
+                method: 'POST',
+                body: {
+                  nomeCurso: data.nomeCurso,
+                  eixoTecnologico: data.eixoTecnologico,
+                  cargaHorariaTotal: Number(data.cargaHorariaTotal)
+                }
+              });
+              showToast('Curso cadastrado!', 'Novo curso adicionado com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  function openCreatePpcModal() {
+    const cursosOpts = AppState.cache.cursos.map(c =>
+            `<option value="${c.id}">${escapeHTML(c.nomeCurso)}</option>`
+    ).join('');
+
+    openFormModal(
+            'Novo Plano de Curso (PPC)',
+            `
+          <div class="form-group">
+            <label class="form-label">Curso <span class="req">*</span></label>
+            <select name="idCurso" class="form-control" required>
+              <option value="">Selecione o curso...</option>
+              ${cursosOpts}
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Ano <span class="req">*</span></label>
+              <input type="number" name="ano" class="form-control" value="2026" min="2000" max="2100" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Versão <span class="req">*</span></label>
+              <input type="text" name="versao" class="form-control" placeholder="Ex: v1.0" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrição</label>
+            <textarea name="descricao" class="form-control" placeholder="Observações gerais do plano de curso..."></textarea>
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/ppcs', {
+                method: 'POST',
+                body: {
+                  idCurso: Number(data.idCurso),
+                  ano: Number(data.ano),
+                  versao: data.versao,
+                  descricao: data.descricao
+                }
+              });
+              showToast('PPC criado!', 'Plano de Curso cadastrado com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  function openCreateModuloModal() {
+    const ppcOpts = AppState.cache.ppcs.map(p => {
+      const curso = AppState.cache.cursos.find(c => Number(c.id) === Number(p.idCurso));
+      const label = `${curso ? curso.nomeCurso : (p.nomeCurso || 'Curso')} (${p.ano} ${p.versao || ''})`;
+      return `<option value="${p.id}">#${p.id} - ${escapeHTML(label)}</option>`;
+    }).join('');
+
+    openFormModal(
+            'Nova Unidade Curricular (Módulo)',
+            `
+          <div class="form-group">
+            <label class="form-label">PPC Vinculado <span class="req">*</span></label>
+            <select name="idPpc" class="form-control" required>
+              <option value="">Selecione o PPC...</option>
+              ${ppcOpts}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nome da Unidade Curricular <span class="req">*</span></label>
+            <input type="text" name="nomeModulo" class="form-control" placeholder="Ex: Desenvolvimento de Sistemas Web" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrição / Ementa <span class="req">*</span></label>
+            <textarea name="descricao" class="form-control" placeholder="Objetivos e conhecimentos trabalhados na UC..." required></textarea>
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/modulos', {
+                method: 'POST',
+                body: {
+                  idPpc: Number(data.idPpc),
+                  nomeModulo: data.nomeModulo,
+                  descricao: data.descricao
+                }
+              });
+              showToast('Unidade Curricular criada!', 'Módulo cadastrado com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  function openCreateAtividadeModal() {
+    const sapzOpts = AppState.cache.sapzs.map(s =>
+            `<option value="${s.id}">#${s.id} - ${escapeHTML(s.titulo)}</option>`
+    ).join('');
+
+    openFormModal(
+            'Nova Atividade',
+            `
+          <div class="form-group">
+            <label class="form-label">SAPZ Vinculada <span class="req">*</span></label>
+            <select name="idSapz" class="form-control" required>
+              <option value="">Selecione a SAPZ...</option>
+              ${sapzOpts}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Título da Atividade <span class="req">*</span></label>
+            <input type="text" name="titulo" class="form-control" placeholder="Ex: Prototipação de Telas" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrição <span class="req">*</span></label>
+            <textarea name="descricao" class="form-control" placeholder="Detalhe o que será executado pelos alunos..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Carga Horária (h) <span class="req">*</span></label>
+            <input type="number" name="cargaHoraria" class="form-control" min="1" placeholder="Ex: 8" required />
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/atividades', {
+                method: 'POST',
+                body: {
+                  idSapz: Number(data.idSapz),
+                  titulo: data.titulo,
+                  descricao: data.descricao,
+                  cargaHoraria: Number(data.cargaHoraria)
+                }
+              });
+              showToast('Atividade criada!', 'Atividade vinculada à SAPZ com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  function openCreateCapacidadeModal() {
+    const modOpts = AppState.cache.modulos.map(m => {
+      const curso = getCursoDoModulo(m);
+      return `<option value="${m.id}">${escapeHTML(m.nomeModulo)}${curso ? ` (${escapeHTML(curso.nomeCurso)})` : ''}</option>`;
+    }).join('');
+
+    openFormModal(
+            'Nova Capacidade',
+            `
+          <div class="form-group">
+            <label class="form-label">Unidade Curricular (Módulo) <span class="req">*</span></label>
+            <select name="idModulo" class="form-control" required>
+              <option value="">Selecione a Unidade Curricular...</option>
+              ${modOpts}
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Código <span class="req">*</span></label>
+              <input type="text" name="codigo" class="form-control" placeholder="Ex: CT04 ou CS02" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo <span class="req">*</span></label>
+              <select name="tipo" class="form-control" required>
+                <option value="TECNICA">Técnica</option>
+                <option value="SOCIOEMOCIONAL">Socioemocional</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrição da Capacidade <span class="req">*</span></label>
+            <textarea name="descricao" class="form-control" placeholder="Descreva a capacidade a ser desenvolvida..." required></textarea>
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/capacidades', {
+                method: 'POST',
+                body: {
+                  idModulo: Number(data.idModulo),
+                  codigo: data.codigo,
+                  tipo: data.tipo,
+                  descricao: data.descricao
+                }
+              });
+              showToast('Capacidade criada!', 'Registro salvo com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  function openCreateCriterioModal() {
+    const capOpts = AppState.cache.capacidades.map(c =>
+            `<option value="${c.id}">${escapeHTML(c.codigo || `#${c.id}`)} - ${escapeHTML(c.descricao.slice(0, 65))}</option>`
+    ).join('');
+
+    openFormModal(
+            'Novo Critério de Avaliação',
+            `
+          <div class="form-group">
+            <label class="form-label">Capacidade Vinculada <span class="req">*</span></label>
+            <select name="idCapacidade" class="form-control" required>
+              <option value="">Selecione a capacidade...</option>
+              ${capOpts}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Classificação <span class="req">*</span></label>
+            <select name="tipo" class="form-control" required>
+              <option value="CRITICO">Crítico</option>
+              <option value="DESEJAVEL">Desejável</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrição do Critério <span class="req">*</span></label>
+            <textarea name="descricao" class="form-control" placeholder="Como o desempenho será evidenciado na avaliação?" required></textarea>
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/criterios', {
+                method: 'POST',
+                body: {
+                  idCapacidade: Number(data.idCapacidade),
+                  tipo: data.tipo,
+                  descricao: data.descricao
+                }
+              });
+              showToast('Critério criado!', 'Critério de avaliação cadastrado com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  function openCreateUsuarioModal() {
+    openFormModal(
+            'Novo Usuário / Docente',
+            `
+          <div class="form-group">
+            <label class="form-label">Nome Completo <span class="req">*</span></label>
+            <input type="text" name="nome" class="form-control" placeholder="Ex: Prof. Ana Paula" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-mail <span class="req">*</span></label>
+            <input type="email" name="email" class="form-control" placeholder="ana.paula@senai.br" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Senha Inicial <span class="req">*</span></label>
+              <input type="password" name="senha" class="form-control" minlength="4" value="123456" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Perfil <span class="req">*</span></label>
+              <select name="role" class="form-control" required>
+                <option value="ROLE_DOCENTE">Docente</option>
+                <option value="ROLE_ADMIN">Administrador</option>
+              </select>
+            </div>
+          </div>
+        `,
+            async (data) => {
+              await ApiService.request('/api/usuarios', {
+                method: 'POST',
+                body: {
+                  nome: data.nome,
+                  email: data.email,
+                  senha: data.senha,
+                  role: data.role
+                }
+              });
+              showToast('Usuário criado!', 'Novo usuário adicionado com sucesso.', 'success');
+              await loadRoute(AppState.currentRoute);
+            }
+    );
+  }
+
+  /* ==========================================================================
+     FICHA PEDAGÓGICA DA SAPZ (VISUALIZAÇÃO E IMPRESSÃO EM PDF)
+     ========================================================================== */
+  function openSapzDetails(sapzId) {
+    const sapz = AppState.cache.sapzs.find(s => Number(s.id) === Number(sapzId));
+    if (!sapz) {
+      showToast('Erro', 'Situação de Aprendizagem não encontrada.', 'error');
+      return;
+    }
+
+    const mod = AppState.cache.modulos.find(m => Number(m.id) === Number(sapz.idModulo));
+    const curso = getCursoDoModulo(mod);
+    const docente = AppState.cache.usuarios.find(u => Number(u.idUsuario) === Number(sapz.usuarioId));
+    const atividades = AppState.cache.atividades.filter(a => Number(a.idSapz) === Number(sapz.id));
+    const capacidades = AppState.cache.capacidades.filter(c => Number(c.idModulo) === Number(sapz.idModulo));
+    const capIds = capacidades.map(c => Number(c.id));
+    const criterios = AppState.cache.criterios.filter(cr => capIds.includes(Number(cr.idCapacidade)));
+
+    const sheetHtml = `
+        <div class="sapz-sheet">
+          <div class="sapz-sheet-header">
+            <small>CFP SENAI Plínio Gilberto Kröeff • São Leopoldo/RS • Ficha de Situação de Aprendizagem</small>
+            <h2>${escapeHTML(sapz.titulo)}</h2>
+          </div>
+
+          <div class="sapz-sheet-meta">
+            <div class="sapz-sheet-meta-item">
+              <small>Curso</small>
+              <strong>${escapeHTML(curso ? curso.nomeCurso : 'Não vinculado')}</strong>
+            </div>
+            <div class="sapz-sheet-meta-item">
+              <small>Unidade Curricular (Módulo)</small>
+              <strong>${escapeHTML(mod ? mod.nomeModulo : `Módulo #${sapz.idModulo}`)}</strong>
+            </div>
+            <div class="sapz-sheet-meta-item">
+              <small>Docente Responsável</small>
+              <strong>${escapeHTML(docente ? `${docente.nome} (${docente.email})` : `ID #${sapz.usuarioId}`)}</strong>
+            </div>
+            <div class="sapz-sheet-meta-item">
+              <small>Carga Horária Total</small>
+              <strong>${sapz.cargaHorariaTotal} horas</strong>
+            </div>
+          </div>
+
+          <div class="sapz-sheet-section">
+            <h4>Contextualização / Descrição</h4>
+            <p>${escapeHTML(sapz.descricao)}</p>
+          </div>
+
+          <div class="sapz-sheet-section">
+            <h4>Desafio Proposto</h4>
+            <p>${escapeHTML(sapz.desafio)}</p>
+          </div>
+
+          <div class="sapz-sheet-section">
+            <h4>Plano de Atividades (${atividades.length})</h4>
+            ${atividades.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>Atividade</th>
+                    <th>Descrição</th>
+                    <th>CH</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${atividades.map(a => `
+                    <tr>
+                      <td><strong>${escapeHTML(a.titulo)}</strong></td>
+                      <td>${escapeHTML(a.descricao)}</td>
+                      <td><strong>${a.cargaHoraria}h</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            ` : `<p style="color:var(--text-muted);">Nenhuma atividade vinculada a esta SAPZ ainda.</p>`}
+          </div>
+
+          <div class="sapz-sheet-section">
+            <h4>Capacidades da Unidade Curricular (${capacidades.length})</h4>
+            ${capacidades.length ? `
+              <ul style="padding-left:18px; display:grid; gap:6px; font-size:0.88rem;">
+                ${capacidades.map(c => `
+                  <li><strong>[${escapeHTML(c.codigo || c.tipo)}]</strong> ${escapeHTML(c.descricao)}</li>
+                `).join('')}
+              </ul>
+            ` : `<p style="color:var(--text-muted);">Nenhuma capacidade cadastrada para esta Unidade Curricular.</p>`}
+          </div>
+
+          <div class="sapz-sheet-section">
+            <h4>Critérios de Avaliação (${criterios.length})</h4>
+            ${criterios.length ? `
+              <ul style="padding-left:18px; display:grid; gap:6px; font-size:0.88rem;">
+                ${criterios.map(cr => `
+                  <li><strong>[${String(cr.tipo).toUpperCase() === 'CRITICO' ? 'Crítico' : 'Desejável'}]</strong> ${escapeHTML(cr.descricao)}</li>
+                `).join('')}
+              </ul>
+            ` : `<p style="color:var(--text-muted);">Nenhum critério vinculado às capacidades desta Unidade Curricular.</p>`}
+          </div>
+        </div>
+      `;
+
+    AppState.activePrintHtml = sheetHtml;
+    document.getElementById('detail-modal-title').textContent = `Ficha — ${sapz.titulo}`;
+    document.getElementById('detail-modal-body').innerHTML = sheetHtml;
+    openModal('detail-modal');
+  }
+
+  /* ==========================================================================
+     EXCLUSÃO COM CONFIRMAÇÃO
+     ========================================================================== */
+  let pendingDeleteEndpoint = null;
+
+  function confirmDelete(endpoint, message) {
+    pendingDeleteEndpoint = endpoint;
+    document.getElementById('confirm-modal-message').innerHTML = message;
+    openModal('confirm-modal');
+  }
+
+  /* ==========================================================================
+     AUTENTICAÇÃO & ALTERNÂNCIA DE MODO
+     ========================================================================== */
+  function enterApp() {
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+
+    const name = (AppState.user && AppState.user.nome) || 'Docente';
+    const role = (AppState.user && AppState.user.role) || 'ROLE_DOCENTE';
+    document.getElementById('user-name-label').textContent = name;
+    document.getElementById('user-role-label').textContent = role === 'ROLE_ADMIN' ? 'Administrador' : 'Docente';
+    document.getElementById('user-avatar').textContent = getInitials(name);
+
+    updateModeUI();
+    loadRoute('dashboard');
+  }
+
+  function exitApp() {
+    clearSession();
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+    updateModeUI();
+  }
+
+  async function toggleAppMode() {
+    AppState.mode = AppState.mode === 'demo' ? 'api' : 'demo';
+    saveConfig();
+    updateModeUI();
+
+    if (AppState.mode === 'api') {
+      showToast('API Spring Boot ativada', `Conectando em ${AppState.apiBaseUrl}`, 'info');
+    } else {
+      showToast('Modo Demonstração ativado', 'Usando base simulada em localStorage.', 'warning');
+    }
+
+    if (AppState.token) {
+      await loadRoute(AppState.currentRoute);
+    }
+  }
+
+  /* ==========================================================================
+     EVENT LISTENERS & INICIALIZAÇÃO
+     ========================================================================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    loadConfig();
+    updateModeUI();
+
+    // Alternar abas Login / Cadastro
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const authError = document.getElementById('auth-error');
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove('hidden');
+    }
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+      authError.classList.add('hidden');
+    });
+
+    tabRegister.addEventListener('click', () => {
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+      authError.classList.add('hidden');
+    });
+
+    document.getElementById('auth-toggle-mode-btn').addEventListener('click', () => {
+      const urlInput = document.getElementById('auth-api-url');
+      if (urlInput && urlInput.value.trim()) AppState.apiBaseUrl = urlInput.value.trim();
+      toggleAppMode();
+    });
+
+    document.getElementById('auth-api-url').addEventListener('change', (e) => {
+      if (e.target.value.trim()) {
+        AppState.apiBaseUrl = e.target.value.trim();
+        saveConfig();
+      }
+    });
+
+    // Submit Login
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.classList.add('hidden');
+      const email = document.getElementById('login-email').value.trim();
+      const senha = document.getElementById('login-password').value;
+
+      try {
+        const res = await ApiService.request('/api/auth/login', {
+          method: 'POST',
+          auth: false,
+          body: { email, senha }
+        });
+        AppState.token = res.token || 'authenticated';
+        AppState.user = res.usuario || { nome: email.split('@')[0], email, role: res.role || 'ROLE_DOCENTE' };
+        saveSession();
+        showToast('Bem-vindo ao SAGSA!', `Sessão iniciada como ${AppState.user.nome}.`, 'success');
+        enterApp();
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    });
+
+    // Submit Cadastro
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.classList.add('hidden');
+      const nome = document.getElementById('reg-nome').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const senha = document.getElementById('reg-password').value;
+      const role = document.getElementById('reg-role').value;
+
+      try {
+        const res = await ApiService.request('/api/auth/register', {
+          method: 'POST',
+          auth: false,
+          body: { nome, email, senha, role }
+        });
+        AppState.token = res.token || 'authenticated';
+        AppState.user = res.usuario || { nome, email, role };
+        saveSession();
+        showToast('Conta criada!', `Bem-vindo, ${AppState.user.nome}.`, 'success');
+        enterApp();
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    });
+
+    // Navegação da Sidebar
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => loadRoute(btn.dataset.route));
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileSidebar());
+    document.getElementById('sidebar-overlay').addEventListener('click', () => toggleMobileSidebar(false));
+    document.getElementById('logout-btn').addEventListener('click', exitApp);
+    document.getElementById('mode-toggle-btn').addEventListener('click', toggleAppMode);
+    document.getElementById('quick-new-sapz-btn').addEventListener('click', openCreateSapzModal);
+
+    // Busca global em tempo real
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      AppState.searchTerm = e.target.value;
+      renderCurrentRoute();
+    });
+
+    // Submit do Modal Dinâmico (Formulários e Wizard)
+    document.getElementById('dynamic-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentFormSubmitHandler) return;
+
+      const errBox = document.getElementById('modal-form-error');
+      const submitBtn = document.getElementById('form-modal-submit');
+      if (errBox) errBox.classList.add('hidden');
+
+      const formData = new FormData(e.target);
+      const payload = Object.fromEntries(formData.entries());
+
+      try {
+        if (submitBtn) submitBtn.disabled = true;
+        await currentFormSubmitHandler(payload);
+        closeModal('form-modal');
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message || 'Erro ao salvar registro.';
+          errBox.classList.remove('hidden');
+        } else {
+          showToast('Erro', err.message, 'error');
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    // Confirmação de Exclusão
+    document.getElementById('confirm-modal-btn').addEventListener('click', async () => {
+      if (!pendingDeleteEndpoint) return;
+      try {
+        await ApiService.request(pendingDeleteEndpoint, { method: 'DELETE' });
+        closeModal('confirm-modal');
+        showToast('Excluído', 'Registro removido com sucesso.', 'success');
+        await loadRoute(AppState.currentRoute);
+      } catch (err) {
+        showToast('Erro ao excluir', err.message, 'error');
+      } finally {
+        pendingDeleteEndpoint = null;
+      }
+    });
+
+    // Impressão da Ficha de SAPZ em PDF
+    document.getElementById('print-sapz-btn').addEventListener('click', () => {
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = AppState.activePrintHtml;
+      window.print();
+    });
+
+    // Fechamento de modais (botões e clique no backdrop)
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.add('hidden');
+      });
+    });
+
+    // Restaura sessão caso já esteja logado
+    if (restoreSession()) {
+      enterApp();
+    }
+  });
+</script>
+</body>
+</html>
